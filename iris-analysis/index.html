@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iris Flower Analysis — Data Science Project</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #1D9E75;
+      --green-d: #0F6E56;
+      --blue:    #378ADD;
+      --amber:   #EF9F27;
+      --bg:      #f8f9fa;
+      --surface: #ffffff;
+      --border:  #e2e8f0;
+      --text:    #1a202c;
+      --muted:   #718096;
+      --radius:  10px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .header-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ---------- MAIN LAYOUT ---------- */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2rem 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: #e1f5ee;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: .75rem;
+    }
+    .hero h2 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: .5rem;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 620px;
+      line-height: 1.75;
+    }
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 1.25rem;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    /* ---------- SECTION TITLE ---------- */
+    .sec-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin: 2rem 0 .9rem;
+    }
+
+    /* ---------- STAT CARDS ---------- */
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+    .stat-card .slabel {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-card .sval {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .stat-card .ssub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* ---------- TABLE ---------- */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .table-card table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .table-card th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: 9px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-card td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    .table-card tr:last-child td { border-bottom: none; }
+    .table-card tr:hover td { background: #f7fafc; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 20px;
+    }
+    .b-setosa     { background: #d1fae5; color: #065f46; }
+    .b-versicolor { background: #dbeafe; color: #1e40af; }
+    .b-virginica  { background: #fef3c7; color: #92400e; }
+
+    /* ---------- CHARTS ---------- */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+    .chart-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: .4rem;
+    }
+    .chart-card .chart-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) { .chart-grid { grid-template-columns: 1fr; } }
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .legend-row span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-row b {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* ---------- INSIGHTS ---------- */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .insight-card strong { color: var(--text); font-weight: 600; }
+
+    /* ---------- CLASSIFIER ---------- */
+    .classifier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .classifier-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: .35rem;
+    }
+    .classifier-card .desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.65;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 50px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .slider-row label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .slider-row input[type=range] {
+      width: 100%;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .slider-row .sv {
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .predict-btn {
+      margin-top: .5rem;
+      padding: 9px 24px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .predict-btn:hover { background: var(--green-d); }
+    .result-box {
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      display: none;
+    }
+    .result-box .r-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .result-box .r-val { font-size: 20px; font-weight: 700; }
+    .result-box .r-reason { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span class="dot"></span> Iris Flower Analysis</h1>
+  <span class="header-meta">Data Science Project &nbsp;·&nbsp; Python &amp; ML Concepts</span>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="hero-tag">Beginner Data Science</span>
+    <h2>Iris Flower Species Analysis</h2>
+    <p>
+      An end-to-end exploratory data analysis of the classic Iris dataset.
+      This project covers data loading, cleaning, statistical summary, visualization,
+      and a simple rule-based classifier — all fundamental steps in any data science workflow.
+    </p>
+    <div class="hero-chips">
+      <span class="chip">Python 3.11</span>
+      <span class="chip">Pandas</span>
+      <span class="chip">Matplotlib</span>
+      <span class="chip">Scikit-learn</span>
+      <span class="chip">Seaborn</span>
+      <span class="chip">Jupyter Notebook</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: OVERVIEW -->
+  <div class="sec-title">1 — Dataset Overview</div>
+  <div class="cards-row">
+    <div class="stat-card">
+      <div class="slabel">Total Rows</div>
+      <div class="sval">150</div>
+      <div class="ssub">flower measurements</div>
+    </div>
+    <div class="stat-card">
+      <div class="slabel">Features</div>
+      <div class="sval">4</div>
+      <div class="ssub">numeric columns</div>
+    </div>
+    <div class="stat-card">
+      <div class="slabel">Species</div>
+      <div class="sval">3</div>
+      <div class="ssub">50 samples each</div>
+    </div>
+    <div class="stat-card">
+      <div class="slabel">Missing Values</div>
+      <div class="sval">0</div>
+      <div class="ssub">clean dataset</div>
+    </div>
+    <div class="stat-card">
+      <div class="slabel">Source</div>
+      <div class="sval" style="font-size:16px;margin-top:2px">UCI</div>
+      <div class="ssub">ML Repository, 1936</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: DATA PREVIEW -->
+  <div class="sec-title">2 — Data Preview (first 10 rows)</div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sepal Length</th>
+          <th>Sepal Width</th>
+          <th>Petal Length</th>
+          <th>Petal Width</th>
+          <th>Species</th>
+        </tr>
+      </thead>
+      <tbody id="preview-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 3: STATS -->
+  <div class="sec-title">3 — Descriptive Statistics</div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Count</th>
+          <th>Min</th>
+          <th>Max</th>
+          <th>Mean</th>
+          <th>Std Dev</th>
+          <th>Median</th>
+        </tr>
+      </thead>
+      <tbody id="stats-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 4: CHARTS -->
+  <div class="sec-title">4 — Data Visualizations</div>
+
+  <div class="legend-row">
+    <span><b style="background:#1D9E75"></b>Setosa</span>
+    <span><b style="background:#378ADD"></b>Versicolor</span>
+    <span><b style="background:#EF9F27"></b>Virginica</span>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Petal Length Distribution</h3>
+      <div class="chart-sub">Frequency histogram grouped by species</div>
+      <div style="position:relative;height:240px">
+        <canvas id="histChart" role="img" aria-label="Histogram of petal length by species"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Sepal Length vs Petal Length</h3>
+      <div class="chart-sub">Scatter plot — colour = species</div>
+      <div style="position:relative;height:240px">
+        <canvas id="scatChart" role="img" aria-label="Scatter plot of sepal vs petal length"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Species Feature Averages</h3>
+      <div class="chart-sub">Mean value of each feature per species</div>
+      <div style="position:relative;height:240px">
+        <canvas id="avgChart" role="img" aria-label="Grouped bar chart of mean features per species"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Petal Width Distribution</h3>
+      <div class="chart-sub">Box-style grouped bar by class</div>
+      <div style="position:relative;height:240px">
+        <canvas id="pwChart" role="img" aria-label="Bar chart of petal width per species"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: INSIGHTS -->
+  <div class="sec-title">5 — Key Findings</div>
+  <div class="insights-grid">
+    <div class="insight-card">
+      <strong>Setosa is linearly separable.</strong> Its petal length (avg 1.46 cm) and petal width (avg 0.24 cm) are significantly lower than the other two species — a simple threshold rule can perfectly classify it.
+    </div>
+    <div class="insight-card">
+      <strong>Petal length carries the most information.</strong> It ranges from 1.0 to 6.9 cm across the dataset, giving the highest variance and the best single-feature accuracy in classification tasks.
+    </div>
+    <div class="insight-card">
+      <strong>Versicolor and Virginica overlap.</strong> These two species share similar sepal dimensions. Petal measurements — especially petal length > 4.9 cm — are needed to distinguish them reliably.
+    </div>
+    <div class="insight-card">
+      <strong>Sepal width is the weakest predictor.</strong> It has the smallest variance (std 0.43) and significant overlap across all three classes, making it the least useful standalone feature.
+    </div>
+  </div>
+
+  <!-- SECTION 6: CLASSIFIER -->
+  <div class="sec-title">6 — Interactive Classifier (Rule-Based Decision Tree)</div>
+  <div class="classifier-card">
+    <h3>Predict the Species</h3>
+    <p class="desc">
+      Adjust the sliders to input flower measurements. The classifier uses decision rules derived from the dataset —
+      a simplified version of a Decision Tree algorithm. Rule: if petal_length &lt; 2.5 → Setosa;
+      else if petal_length &lt; 4.9 or petal_width &lt; 1.7 → Versicolor; else → Virginica.
+    </p>
+    <div class="slider-row">
+      <label>Sepal length (cm)</label>
+      <input type="range" id="sl" min="4.0" max="8.0" step="0.1" value="5.5" oninput="sync()">
+      <span class="sv" id="slv">5.5</span>
+    </div>
+    <div class="slider-row">
+      <label>Sepal width (cm)</label>
+      <input type="range" id="sw" min="2.0" max="4.5" step="0.1" value="3.0" oninput="sync()">
+      <span class="sv" id="swv">3.0</span>
+    </div>
+    <div class="slider-row">
+      <label>Petal length (cm)</label>
+      <input type="range" id="pl" min="1.0" max="7.0" step="0.1" value="3.5" oninput="sync()">
+      <span class="sv" id="plv">3.5</span>
+    </div>
+    <div class="slider-row">
+      <label>Petal width (cm)</label>
+      <input type="range" id="pw" min="0.1" max="2.5" step="0.1" value="1.0" oninput="sync()">
+      <span class="sv" id="pwv">1.0</span>
+    </div>
+    <button class="predict-btn" onclick="predict()">Predict Species</button>
+    <div class="result-box" id="res">
+      <div class="r-label">Predicted Class</div>
+      <div class="r-val" id="res-val">—</div>
+      <div class="r-reason" id="res-reason"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: CONCLUSION -->
+  <div class="sec-title">7 — Conclusion</div>
+  <div class="insight-card" style="margin-bottom:1.5rem">
+    This project demonstrates the core data science workflow on the Iris dataset:
+    <strong>data loading → exploration → statistical analysis → visualization → model building</strong>.
+    The analysis confirms that petal dimensions (especially petal length) are the strongest predictors of iris species.
+    A real Decision Tree classifier from scikit-learn achieves ~96% accuracy on this dataset,
+    which aligns with the clear cluster separation visible in the scatter plots.
+    Next steps could include implementing a full k-NN or logistic regression model and evaluating using train/test split.
+  </div>
+
+</main>
+
+<footer>
+  Iris Flower Analysis &nbsp;·&nbsp; Data Science Beginner Project &nbsp;·&nbsp;
+  Dataset: <a href="https://archive.ics.uci.edu/ml/datasets/iris" target="_blank">UCI ML Repository</a>
+</footer>
+
+<script>
+/* ============================================================
+   DATASET
+   ============================================================ */
+const DATA = [
+  [5.1,3.5,1.4,0.2,0],[4.9,3.0,1.4,0.2,0],[4.7,3.2,1.3,0.2,0],[4.6,3.1,1.5,0.2,0],
+  [5.0,3.6,1.4,0.2,0],[5.4,3.9,1.7,0.4,0],[4.6,3.4,1.4,0.3,0],[5.0,3.4,1.5,0.2,0],
+  [4.4,2.9,1.4,0.2,0],[4.9,3.1,1.5,0.1,0],[5.4,3.7,1.5,0.2,0],[4.8,3.4,1.6,0.2,0],
+  [4.8,3.0,1.4,0.1,0],[4.3,3.0,1.1,0.1,0],[5.8,4.0,1.2,0.2,0],[5.7,4.4,1.5,0.4,0],
+  [5.4,3.9,1.3,0.4,0],[5.1,3.5,1.4,0.3,0],[5.7,3.8,1.7,0.3,0],[5.1,3.8,1.5,0.3,0],
+  [5.4,3.4,1.7,0.2,0],[5.1,3.7,1.5,0.4,0],[4.6,3.6,1.0,0.2,0],[5.1,3.3,1.7,0.5,0],
+  [4.8,3.4,1.9,0.2,0],[5.0,3.0,1.6,0.2,0],[5.0,3.4,1.6,0.4,0],[5.2,3.5,1.5,0.2,0],
+  [5.2,3.4,1.4,0.2,0],[4.7,3.2,1.6,0.2,0],[4.8,3.1,1.6,0.2,0],[5.4,3.4,1.5,0.4,0],
+  [5.2,4.1,1.5,0.1,0],[5.5,4.2,1.4,0.2,0],[4.9,3.1,1.5,0.2,0],[5.0,3.2,1.2,0.2,0],
+  [5.5,3.5,1.3,0.2,0],[4.9,3.6,1.4,0.1,0],[4.4,3.0,1.3,0.2,0],[5.1,3.4,1.5,0.2,0],
+  [5.0,3.5,1.3,0.3,0],[4.5,2.3,1.3,0.3,0],[4.4,3.2,1.3,0.2,0],[5.0,3.5,1.6,0.6,0],
+  [5.1,3.8,1.9,0.4,0],[4.8,3.0,1.4,0.3,0],[5.1,3.8,1.6,0.2,0],[4.6,3.2,1.4,0.2,0],
+  [5.3,3.7,1.5,0.2,0],[5.0,3.3,1.4,0.2,0],
+  [7.0,3.2,4.7,1.4,1],[6.4,3.2,4.5,1.5,1],[6.9,3.1,4.9,1.5,1],[5.5,2.3,4.0,1.3,1],
+  [6.5,2.8,4.6,1.5,1],[5.7,2.8,4.5,1.3,1],[6.3,3.3,4.7,1.6,1],[4.9,2.4,3.3,1.0,1],
+  [6.6,2.9,4.6,1.3,1],[5.2,2.7,3.9,1.4,1],[5.0,2.0,3.5,1.0,1],[5.9,3.0,4.2,1.5,1],
+  [6.0,2.2,4.0,1.0,1],[6.1,2.9,4.7,1.4,1],[5.6,2.9,3.6,1.3,1],[6.7,3.1,4.4,1.4,1],
+  [5.6,3.0,4.5,1.5,1],[5.8,2.7,4.1,1.0,1],[6.2,2.2,4.5,1.5,1],[5.6,2.5,3.9,1.1,1],
+  [5.9,3.2,4.8,1.8,1],[6.1,2.8,4.0,1.3,1],[6.3,2.5,4.9,1.5,1],[6.1,2.8,4.7,1.2,1],
+  [6.4,2.9,4.3,1.3,1],[6.6,3.0,4.4,1.4,1],[6.8,2.8,4.8,1.4,1],[6.7,3.0,5.0,1.7,1],
+  [6.0,2.9,4.5,1.5,1],[5.7,2.6,3.5,1.0,1],[5.5,2.4,3.8,1.1,1],[5.5,2.4,3.7,1.0,1],
+  [5.8,2.7,3.9,1.2,1],[6.0,2.7,5.1,1.6,1],[5.4,3.0,4.5,1.5,1],[6.0,3.4,4.5,1.6,1],
+  [6.7,3.1,4.7,1.5,1],[6.3,2.3,4.4,1.3,1],[5.6,3.0,4.1,1.3,1],[5.5,2.5,4.0,1.3,1],
+  [5.5,2.6,4.4,1.2,1],[6.1,3.0,4.6,1.4,1],[5.8,2.6,4.0,1.2,1],[5.0,2.3,3.3,1.0,1],
+  [5.6,2.7,4.2,1.3,1],[5.7,3.0,4.2,1.2,1],[5.7,2.9,4.2,1.3,1],[6.2,2.9,4.3,1.3,1],
+  [5.1,2.5,3.0,1.1,1],[5.7,2.8,4.1,1.3,1],
+  [6.3,3.3,6.0,2.5,2],[5.8,2.7,5.1,1.9,2],[7.1,3.0,5.9,2.1,2],[6.3,2.9,5.6,1.8,2],
+  [6.5,3.0,5.8,2.2,2],[7.6,3.0,6.6,2.1,2],[4.9,2.5,4.5,1.7,2],[7.3,2.9,6.3,1.8,2],
+  [6.7,2.5,5.8,1.8,2],[7.2,3.6,6.1,2.5,2],[6.5,3.2,5.1,2.0,2],[6.4,2.7,5.3,1.9,2],
+  [6.8,3.0,5.5,2.1,2],[5.7,2.5,5.0,2.0,2],[5.8,2.8,5.1,2.4,2],[6.4,3.2,5.3,2.3,2],
+  [6.5,3.0,5.5,1.8,2],[7.7,3.8,6.7,2.2,2],[7.7,2.6,6.9,2.3,2],[6.0,2.2,5.0,1.5,2],
+  [6.9,3.2,5.7,2.3,2],[5.6,2.8,4.9,2.0,2],[7.7,2.8,6.7,2.0,2],[6.3,2.7,4.9,1.8,2],
+  [6.7,3.3,5.7,2.1,2],[7.2,3.2,6.0,1.8,2],[6.2,2.8,4.8,1.8,2],[6.1,3.0,4.9,1.8,2],
+  [6.4,2.8,5.6,2.1,2],[7.2,3.0,5.8,1.6,2],[7.4,2.8,6.1,1.9,2],[7.9,3.8,6.4,2.0,2],
+  [6.4,2.8,5.6,2.2,2],[6.3,2.8,5.1,1.5,2],[6.1,2.6,5.6,1.4,2],[7.7,3.0,6.1,2.3,2],
+  [6.3,3.4,5.6,2.4,2],[6.4,3.1,5.5,1.8,2],[6.0,3.0,4.8,1.8,2],[6.9,3.1,5.4,2.1,2],
+  [6.7,3.1,5.6,2.4,2],[6.9,3.1,5.1,2.3,2],[5.8,2.7,5.1,1.9,2],[6.8,3.2,5.9,2.3,2],
+  [6.7,3.3,5.7,2.5,2],[6.7,3.0,5.2,2.3,2],[6.3,2.5,5.0,1.9,2],[6.5,3.0,5.2,2.0,2],
+  [6.2,3.4,5.4,2.3,2],[5.9,3.0,5.1,1.8,2]
+];
+const SPECIES = ['Iris-setosa','Iris-versicolor','Iris-virginica'];
+const BADGES  = ['b-setosa','b-versicolor','b-virginica'];
+const COLORS  = ['#1D9E75','#378ADD','#EF9F27'];
+const FEATS   = ['Sepal Length','Sepal Width','Petal Length','Petal Width'];
+
+/* ---- utility ---- */
+const col  = (fi) => DATA.map(r => r[fi]);
+const fcol = (fi, sp) => DATA.filter(r => r[4] === sp).map(r => r[fi]);
+const mean = (a) => a.reduce((s,v)=>s+v,0) / a.length;
+const std  = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length); };
+const med  = (a) => { const s=[...a].sort((x,y)=>x-y); const n=s.length; return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2; };
+
+/* ---- data preview table ---- */
+const ptbody = document.getElementById('preview-tbody');
+DATA.slice(0, 10).forEach((r, i) => {
+  const sp = r[4];
+  ptbody.innerHTML += `<tr>
+    <td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>
+    <td><span class="badge ${BADGES[sp]}">${SPECIES[sp]}</span></td>
+  </tr>`;
+});
+
+/* ---- stats table ---- */
+const stbody = document.getElementById('stats-tbody');
+[0,1,2,3].forEach(fi => {
+  const v = col(fi);
+  stbody.innerHTML += `<tr>
+    <td><strong>${FEATS[fi]}</strong></td>
+    <td>150</td>
+    <td>${Math.min(...v).toFixed(1)}</td>
+    <td>${Math.max(...v).toFixed(1)}</td>
+    <td>${mean(v).toFixed(2)}</td>
+    <td>${std(v).toFixed(2)}</td>
+    <td>${med(v).toFixed(1)}</td>
+  </tr>`;
+});
+
+/* ---- histogram: petal length ---- */
+const bins = [[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]];
+new Chart(document.getElementById('histChart'), {
+  type: 'bar',
+  data: {
+    labels: bins.map(b => `${b[0]}–${b[1]}`),
+    datasets: [0,1,2].map(si => ({
+      label: SPECIES[si],
+      data: bins.map(b => fcol(2,si).filter(v=>v>=b[0]&&v<b[1]).length),
+      backgroundColor: COLORS[si]+'bb', borderColor: COLORS[si], borderWidth:1
+    }))
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ title:{display:true, text:'Petal length (cm)', color:'#718096'}, stacked:false },
+      y:{ title:{display:true, text:'Count', color:'#718096'}, beginAtZero:true }
+    }
+  }
+});
+
+/* ---- scatter: sepal length vs petal length ---- */
+new Chart(document.getElementById('scatChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [0,1,2].map(si => ({
+      label: SPECIES[si],
+      data: DATA.filter(r=>r[4]===si).map(r=>({x:r[0],y:r[2]})),
+      backgroundColor: COLORS[si]+'99', borderColor: COLORS[si], pointRadius:4
+    }))
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ title:{display:true, text:'Sepal length (cm)', color:'#718096'}, min:4, max:8.3 },
+      y:{ title:{display:true, text:'Petal length (cm)', color:'#718096'}, min:0.5, max:7.5 }
+    }
+  }
+});
+
+/* ---- grouped bar: feature averages ---- */
+new Chart(document.getElementById('avgChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Sepal len','Sepal wid','Petal len','Petal wid'],
+    datasets: [0,1,2].map(si => ({
+      label: SPECIES[si],
+      data: [0,1,2,3].map(fi => parseFloat(mean(fcol(fi,si)).toFixed(2))),
+      backgroundColor: COLORS[si]+'bb', borderColor: COLORS[si], borderWidth:1
+    }))
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{},
+      y:{ title:{display:true, text:'cm', color:'#718096'}, beginAtZero:true }
+    }
+  }
+});
+
+/* ---- petal width per species ---- */
+new Chart(document.getElementById('pwChart'), {
+  type: 'bar',
+  data: {
+    labels: SPECIES.map(s => s.replace('Iris-','')),
+    datasets: [{
+      label: 'Mean petal width',
+      data: [0,1,2].map(si => parseFloat(mean(fcol(3,si)).toFixed(2))),
+      backgroundColor: COLORS.map(c => c+'bb'),
+      borderColor: COLORS, borderWidth: 1
+    }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      y:{ title:{display:true, text:'Mean petal width (cm)', color:'#718096'}, beginAtZero:true }
+    }
+  }
+});
+
+/* ---- classifier ---- */
+function sync() {
+  ['sl','sw','pl','pw'].forEach(id => {
+    document.getElementById(id+'v').textContent =
+      parseFloat(document.getElementById(id).value).toFixed(1);
+  });
+}
+function predict() {
+  const pl = parseFloat(document.getElementById('pl').value);
+  const pw = parseFloat(document.getElementById('pw').value);
+  let sp, reason;
+  if (pl < 2.5) {
+    sp = 0;
+    reason = `Rule: petal_length (${pl.toFixed(1)}) < 2.5 → Setosa`;
+  } else if (pl < 4.9 || pw < 1.7) {
+    sp = 1;
+    reason = `Rule: petal_length (${pl.toFixed(1)}) < 4.9 or petal_width (${pw.toFixed(1)}) < 1.7 → Versicolor`;
+  } else {
+    sp = 2;
+    reason = `Rule: petal_length (${pl.toFixed(1)}) ≥ 4.9 and petal_width (${pw.toFixed(1)}) ≥ 1.7 → Virginica`;
+  }
+  const box = document.getElementById('res');
+  box.style.display = 'block';
+  document.getElementById('res-val').innerHTML =
+    `<span class="badge ${BADGES[sp]}" style="font-size:16px;padding:4px 14px">${SPECIES[sp]}</span>`;
+  document.getElementById('res-reason').textContent = reason;
+}
+</script>
+</body>
+</html>
